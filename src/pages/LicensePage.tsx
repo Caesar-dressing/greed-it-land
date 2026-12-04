@@ -7,6 +7,7 @@ import { ANNOUNCEMENTS } from '@/data/announcements'
 import { ALL_SCHEDULE } from '@/data/schedule'
 import { SITE_CONFIG } from '@/data/siteConfig'
 import { useTime } from '@/hooks/useTime'
+import { getAnnouncementLists } from '@/lib/announcements'
 import { getCountdownParts, isInRange, pad2, parseTaipei } from '@/lib/time'
 
 export function LicensePage() {
@@ -34,30 +35,16 @@ export function LicensePage() {
     return { currentItem: current, nextItem: next }
   }, [now])
 
-  const visibleAnnouncements = useMemo(() => {
-    const active = ANNOUNCEMENTS.filter((item) => {
-      if (!item.active) return false
-      if (item.showFrom) {
-        const from = parseTaipei(item.showFrom)
-        if (from && now.isBefore(from)) return false
-      }
-      if (item.showUntil) {
-        const until = parseTaipei(item.showUntil)
-        if (until && !now.isBefore(until)) return false
-      }
-      return true
-    })
-    return active.length > 0 ? active : ANNOUNCEMENTS.filter((item) => item.active).slice(0, 2)
-  }, [now])
-
-  const allActiveAnnouncements = useMemo(
-    () => ANNOUNCEMENTS.filter((item) => item.active),
-    [],
+  const { current: currentAnnouncements, expired: expiredAnnouncements } = useMemo(
+    () => getAnnouncementLists(ANNOUNCEMENTS, now),
+    [now],
   )
+  const releasedCount = currentAnnouncements.length + expiredAnnouncements.length
+  const collapsedAnnouncements = currentAnnouncements.slice(0, 3)
 
   const displayedAnnouncements = showAllAnnouncements
-    ? allActiveAnnouncements
-    : visibleAnnouncements.slice(0, 3)
+    ? [...currentAnnouncements, ...expiredAnnouncements]
+    : collapsedAnnouncements
 
   return (
     <div>
@@ -195,11 +182,16 @@ export function LicensePage() {
             </h2>
           </div>
           <span className="meta text-ink-muted">
-            {displayedAnnouncements.length}/{allActiveAnnouncements.length}
+            {displayedAnnouncements.length}/{releasedCount}
           </span>
         </div>
 
         <ul className="divide-y divide-ink/25 border border-ink">
+          {displayedAnnouncements.length === 0 ? (
+            <li className="bg-paper p-3.5 text-sm font-medium text-ink-muted">
+              目前沒有新的旅團情報，請留意隊輔通知。
+            </li>
+          ) : null}
           {displayedAnnouncements.map((item) => {
             const isAlert = item.level === 'urgent' || item.level === 'rain'
             return (
@@ -224,7 +216,7 @@ export function LicensePage() {
           })}
         </ul>
 
-        {allActiveAnnouncements.length > visibleAnnouncements.slice(0, 3).length ? (
+        {releasedCount > collapsedAnnouncements.length ? (
           <button
             type="button"
             onClick={() => setShowAllAnnouncements((prev) => !prev)}
@@ -236,7 +228,7 @@ export function LicensePage() {
               </>
             ) : (
               <>
-                查看全部 {allActiveAnnouncements.length} 則旅團情報{' '}
+                查看全部 {releasedCount} 則旅團情報{' '}
                 <ChevronDown className="h-4 w-4" aria-hidden="true" />
               </>
             )}
