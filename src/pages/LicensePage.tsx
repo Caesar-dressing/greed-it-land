@@ -1,17 +1,20 @@
 import { ArrowRight, Bell, ChevronDown, ChevronUp, Clock, MapPin } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { HunterLicenseCard } from '@/components/license/HunterLicenseCard'
 import { SquadPicker } from '@/components/squad/SquadPicker'
 import { NoBadge } from '@/components/ui/NoBadge'
 import { ANNOUNCEMENTS } from '@/data/announcements'
 import { ALL_SCHEDULE } from '@/data/schedule'
 import { SITE_CONFIG } from '@/data/siteConfig'
+import { useSquad } from '@/hooks/useSquad'
 import { useTime } from '@/hooks/useTime'
 import { getAnnouncementLists } from '@/lib/announcements'
 import { getCountdownParts, isInRange, pad2, parseTaipei } from '@/lib/time'
 
 export function LicensePage() {
   const { now } = useTime()
+  const { isLocked: squadLocked } = useSquad()
   const [showAllAnnouncements, setShowAllAnnouncements] = useState(false)
 
   const departureTime = useMemo(() => parseTaipei(SITE_CONFIG.departureAt), [])
@@ -71,6 +74,8 @@ export function LicensePage() {
           <span className="meta shrink-0 text-paper-muted">SEC. 01</span>
         </div>
       </section>
+
+      <HunterLicenseCard />
 
       {/* 即時狀態／出發倒數區塊（暖石灰 #B5AEA4 交錯） */}
       <section className="border-b border-ink bg-stone px-4 py-5 text-ink">
@@ -169,7 +174,7 @@ export function LicensePage() {
         )}
       </section>
 
-      <SquadPicker />
+      {squadLocked ? null : <SquadPicker />}
 
       {/* 旅團情報（公告區） */}
       <section className="border-b border-ink bg-paper px-4 py-5">
