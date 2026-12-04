@@ -29,7 +29,10 @@ export function HintsTab() {
         {HINTS.map((hint) => {
           const unlocked = isUnlocked(hint.unlockAt)
           return (
-            <li key={hint.id} className={`px-3 py-3 ${unlocked ? 'bg-paper' : 'bg-stone'}`}>
+            <li
+              key={`${hint.id}-${unlocked ? 'open' : 'sealed'}`}
+              className={`animate-print px-3 py-3 ${unlocked ? 'bg-paper' : 'bg-stone'}`}
+            >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <NoBadge value={hint.number} size="sm" />

@@ -2,6 +2,7 @@ import { ArrowRight, ChevronDown, CloudRain } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useState } from 'react'
 import { PkRouteSection } from '@/components/trials/PkRouteSection'
+import { Collapse } from '@/components/ui/Collapse'
 import { NoBadge } from '@/components/ui/NoBadge'
 import { SITE_CONFIG } from '@/data/siteConfig'
 import {
@@ -131,6 +132,7 @@ function Day1Rules() {
 function Day2Rules() {
   const { isUnlocked } = useTime()
   const locationsUnlocked = isUnlocked(SITE_CONFIG.unlockTimes.day2StationsAndPk)
+  const [stationsOpen, setStationsOpen] = useState(false)
 
   return (
     <>
@@ -145,31 +147,44 @@ function Day2Rules() {
         <p className="meta mt-5 mb-2 font-semibold text-ink-muted">MY ROUTE // 小隊 6 輪路線</p>
         <PkRouteSection />
 
-        <details className="group mt-5 border border-ink">
-          <summary className="flex min-h-[48px] items-center justify-between gap-2 bg-paper px-3 py-2 font-bold">
+        <div className="mt-5 border border-ink">
+          <button
+            type="button"
+            aria-expanded={stationsOpen}
+            aria-controls="day2-stations"
+            onClick={() => setStationsOpen((prev) => !prev)}
+            className={`flex min-h-[48px] w-full items-center justify-between gap-2 px-3 py-2 text-left font-bold ${
+              stationsOpen ? 'bg-ink text-paper' : 'bg-paper text-ink hover:bg-stone/40'
+            }`}
+          >
             Day 2 六關玩法參考
-            <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
-          </summary>
-          <ul className="divide-y divide-ink border-t border-ink">
-            {DAY2_STATIONS.map((station) => (
-              <li key={station.stationNumber} className="bg-paper px-3 py-3">
-                <div className="flex items-center gap-2">
-                  <NoBadge value={station.stationNumber} size="sm" />
-                  <span className="text-base font-bold">
-                    {station.name}・{station.game}
-                  </span>
-                </div>
-                {/* 地點只在 12/6 09:00 後渲染 */}
-                {locationsUnlocked ? (
-                  <p className="meta mt-1.5 font-semibold">LOCATION // {station.locationLabel}</p>
-                ) : (
-                  <p className="meta mt-1.5 text-ink-muted">LOCATION // 12.06 09:00 解鎖</p>
-                )}
-                <p className="mt-1 text-sm leading-relaxed text-ink-muted">{station.description}</p>
-              </li>
-            ))}
-          </ul>
-        </details>
+            <ChevronDown
+              className={`h-4 w-4 transition-transform duration-200 ease-snap ${stationsOpen ? 'rotate-180' : ''}`}
+              aria-hidden="true"
+            />
+          </button>
+          <Collapse open={stationsOpen} id="day2-stations">
+            <ul className="divide-y divide-ink border-t border-ink">
+              {DAY2_STATIONS.map((station) => (
+                <li key={station.stationNumber} className="bg-paper px-3 py-3">
+                  <div className="flex items-center gap-2">
+                    <NoBadge value={station.stationNumber} size="sm" />
+                    <span className="text-base font-bold">
+                      {station.name}・{station.game}
+                    </span>
+                  </div>
+                  {/* 地點只在 12/6 09:00 後渲染 */}
+                  {locationsUnlocked ? (
+                    <p className="meta mt-1.5 animate-print font-semibold">LOCATION // {station.locationLabel}</p>
+                  ) : (
+                    <p className="meta mt-1.5 text-ink-muted">LOCATION // 12.06 09:00 解鎖</p>
+                  )}
+                  <p className="mt-1 text-sm leading-relaxed text-ink-muted">{station.description}</p>
+                </li>
+              ))}
+            </ul>
+          </Collapse>
+        </div>
       </Block>
 
       <Block kicker="12.06 // SIDE QUEST" title={DAY2_GASHAPON_RULES.title} meta="09:20–11:20">
@@ -236,9 +251,11 @@ export function RulesTab({ onGoStory }: RulesTabProps) {
         })}
       </div>
 
-      {section === 'day1' ? <Day1Rules /> : null}
-      {section === 'day2' ? <Day2Rules /> : null}
-      {section === 'final' ? <FinalRules onGoStory={onGoStory} /> : null}
+      <div key={section} className="animate-rise">
+        {section === 'day1' ? <Day1Rules /> : null}
+        {section === 'day2' ? <Day2Rules /> : null}
+        {section === 'final' ? <FinalRules onGoStory={onGoStory} /> : null}
+      </div>
     </div>
   )
 }

@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import { useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 import { BottomNav } from '@/components/layout/BottomNav'
 import { PreviewTimeBanner } from '@/components/layout/PreviewTimeBanner'
 import { RainBanner } from '@/components/ui/RainBanner'
@@ -12,6 +14,12 @@ interface AppShellProps {
 
 export function AppShell({ children }: AppShellProps) {
   const { now } = useTime()
+  const { pathname } = useLocation()
+
+  // 切換分頁時回到頂端，避免停在上一頁的捲動位置
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col border-x border-ink bg-paper text-ink">
@@ -36,7 +44,10 @@ export function AppShell({ children }: AppShellProps) {
         className="flex-1"
         style={{ paddingBottom: 'calc(68px + env(safe-area-inset-bottom))' }}
       >
-        {children}
+        {/* 路由切換：以路徑為 key 重新掛載，觸發 6px 上浮淡入 */}
+        <div key={pathname} className="animate-rise">
+          {children}
+        </div>
       </main>
 
       <BottomNav />

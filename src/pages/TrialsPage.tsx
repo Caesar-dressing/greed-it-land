@@ -53,7 +53,13 @@ export function TrialsPage() {
         })}
       </div>
 
-      <div role="tabpanel" id={`trials-panel-${tab}`} aria-labelledby={`trials-tab-${tab}`}>
+      <div
+        key={tab}
+        role="tabpanel"
+        id={`trials-panel-${tab}`}
+        aria-labelledby={`trials-tab-${tab}`}
+        className="animate-rise"
+      >
         {tab === 'story' ? <StoryTab /> : null}
         {tab === 'rules' ? <RulesTab onGoStory={() => selectTab('story')} /> : null}
         {tab === 'intel' ? <HintsTab /> : null}

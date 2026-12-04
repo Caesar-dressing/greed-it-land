@@ -1,4 +1,6 @@
 import { ArrowRight } from 'lucide-react'
+import type { CSSProperties } from 'react'
+import { LiveDot } from '@/components/ui/LiveDot'
 import { NoBadge } from '@/components/ui/NoBadge'
 import { SealedBlock } from '@/components/ui/SealedBlock'
 import { SITE_CONFIG } from '@/data/siteConfig'
@@ -27,10 +29,10 @@ function StatusCard({ status, squadId }: StatusCardProps) {
 
   if (status.phase === 'playing' && current) {
     return (
-      <div className="border border-ink bg-ink p-4 text-paper" aria-live="polite">
+      <div className="animate-rise border border-ink bg-ink p-4 text-paper" aria-live="polite">
         <div className="flex items-center justify-between gap-2">
           <span className="meta inline-flex items-center gap-1.5 bg-alert px-2 py-0.5 font-semibold text-paper">
-            <span className="inline-block h-1.5 w-1.5 bg-paper" aria-hidden="true" />
+            <LiveDot />
             LIVE 第 {current.round} 輪闖關中
           </span>
           <span className="meta text-paper-muted">至 {hhmm(status.endsAt)} 結束</span>
@@ -45,7 +47,7 @@ function StatusCard({ status, squadId }: StatusCardProps) {
 
   if ((status.phase === 'moving' || status.phase === 'before') && next) {
     return (
-      <div className="border border-ink bg-stone p-4 text-ink" aria-live="polite">
+      <div className="animate-rise border border-ink bg-stone p-4 text-ink" aria-live="polite">
         <div className="flex items-center justify-between gap-2">
           <span className="meta bg-alert px-2 py-0.5 font-semibold text-paper">
             {status.phase === 'moving' ? '換場移動中' : 'PK 即將開始'}
@@ -94,7 +96,7 @@ interface RouteListProps {
 function RouteList({ route, status }: RouteListProps) {
   return (
     <ol className="divide-y divide-ink border border-ink">
-      {route.map((slot) => {
+      {route.map((slot, index) => {
         const time = DAY2_PK_ROUNDS.find((round) => round.round === slot.round)
         const state = getRoundDisplayState(slot.round, status)
         const tone =
@@ -106,14 +108,19 @@ function RouteList({ route, status }: RouteListProps) {
                 ? 'bg-paper text-ink/45'
                 : 'bg-paper text-ink'
         return (
-          <li key={slot.round} className={`grid grid-cols-[52px_1fr] gap-3 px-3 py-3 ${tone}`}>
+          <li
+            key={slot.round}
+            className={`stagger-item grid grid-cols-[52px_1fr] gap-3 px-3 py-3 transition-colors duration-200 ${tone}`}
+            style={{ '--i': Math.min(index, 4) } as CSSProperties}
+          >
             <div>
               <p className="font-display text-2xl font-bold leading-none tabular-nums">
                 R{String(slot.round).padStart(2, '0')}
               </p>
               {state === 'live' ? (
                 <span className="meta mt-1.5 inline-flex items-center gap-1 bg-alert px-1 py-0.5 text-paper">
-                  ● LIVE
+                  <LiveDot />
+                  LIVE
                 </span>
               ) : state === 'next' ? (
                 <span className="meta mt-1.5 inline-block border border-ink px-1 py-0.5 font-semibold">NEXT</span>
@@ -158,7 +165,7 @@ export function PkRouteSection() {
   const route = getSquadRoute(viewSquad)
 
   return (
-    <div className="space-y-3">
+    <div className="animate-print space-y-3">
       {isLocked ? (
         <div className="flex items-center justify-between gap-2 border border-ink bg-paper px-3 py-2.5">
           <span className="flex items-center gap-2 text-base font-bold">
@@ -192,7 +199,11 @@ export function PkRouteSection() {
         </div>
       )}
 
-      <StatusCard status={status} squadId={viewSquad} />
+      <StatusCard
+        key={`${viewSquad}-${status.phase}-${status.currentRound ?? 0}`}
+        status={status}
+        squadId={viewSquad}
+      />
       <RouteList route={route} status={status} />
     </div>
   )

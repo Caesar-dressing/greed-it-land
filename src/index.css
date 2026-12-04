@@ -24,6 +24,89 @@
   --inset-shadow-*: initial;
   --drop-shadow-*: initial;
   --text-shadow-*: initial;
+
+  /*
+   * Motion：機械活版印刷感 —— 乾脆減速、無回彈。
+   * 只動 transform／opacity／clip-path；位移距離走變數，減少動態時歸零。
+   */
+  --ease-snap: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-rise: rise 180ms var(--ease-snap) both;
+  --animate-print: print 260ms var(--ease-snap) both;
+  --animate-pop: pop 160ms var(--ease-snap) both;
+  --animate-shake: shake 260ms var(--ease-snap) both;
+  --animate-live: live 1.4s var(--ease-snap) infinite;
+  --animate-caret: caret 900ms steps(1) infinite;
+
+  /* 頁面／分頁切換：6px 上浮＋淡入 */
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(var(--motion-rise));
+    }
+  }
+
+  /* 解鎖顯影：像印版由上而下壓印出內容 */
+  @keyframes print {
+    from {
+      opacity: 0.35;
+      clip-path: inset(0 0 var(--motion-print) 0);
+    }
+    to {
+      opacity: 1;
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  /* 勾選確認：由小到定位，不過衝 */
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(var(--motion-pop));
+    }
+  }
+
+  /* 登入失敗：短促水平震動 */
+  @keyframes shake {
+    20% {
+      transform: translateX(calc(var(--motion-shake) * -1));
+    }
+    40% {
+      transform: translateX(var(--motion-shake));
+    }
+    60% {
+      transform: translateX(calc(var(--motion-shake) * -0.5));
+    }
+    80% {
+      transform: translateX(calc(var(--motion-shake) * 0.5));
+    }
+  }
+
+  /* LIVE 方點：低調脈動 */
+  @keyframes live {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    55% {
+      opacity: 0.25;
+    }
+  }
+
+  /* 驗證中游標：打字機式閃爍 */
+  @keyframes caret {
+    50% {
+      opacity: 0;
+    }
+  }
+}
+
+:root {
+  --motion-rise: 6px;
+  --motion-print: 100%;
+  --motion-pop: 0.4;
+  --motion-shake: 6px;
+  --motion-press: 0.97;
 }
 
 @layer base {
@@ -73,6 +156,102 @@
   ::selection {
     background-color: var(--color-ink);
     color: var(--color-paper);
+  }
+
+  /* 瀏覽器自帶表面也套用色票 */
+  html {
+    caret-color: var(--color-ink);
+    accent-color: var(--color-ink);
+    scrollbar-color: var(--color-ink) var(--color-stone);
+  }
+
+  /* 全站觸控按壓回饋：俐落反白＋實體按鍵般微縮 */
+  :where(button, a[href], summary, label[data-press]) {
+    transition-property: color, background-color, border-color, opacity, transform;
+    transition-duration: 140ms;
+    transition-timing-function: var(--ease-snap);
+  }
+
+  :where(button:not(:disabled), a[href], summary, label[data-press]):active {
+    transform: scale(var(--motion-press));
+  }
+}
+
+/*
+ * 展開／收合：grid-template-rows 0fr → 1fr，內容不跳動。
+ * 用平面選擇器（不用 CSS nesting），舊版 iOS Safari 也能正確套用。
+ */
+@layer components {
+  .disclosure {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 240ms var(--ease-snap);
+  }
+
+  .disclosure > * {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .disclosure[data-open='true'] {
+    grid-template-rows: 1fr;
+  }
+
+  .disclosure-fade {
+    opacity: 0;
+    transition: opacity 180ms var(--ease-snap);
+  }
+
+  .disclosure[data-open='true'] > .disclosure-fade {
+    opacity: 1;
+    transition-delay: 60ms;
+  }
+}
+
+/* 勾選刪除線：由左向右劃過（取代無法過渡的 text-decoration） */
+@utility strike-line {
+  &::after {
+    content: '';
+    position: absolute;
+    top: 55%;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 200ms var(--ease-snap);
+  }
+
+  &[data-checked='true']::after {
+    transform: scaleX(1);
+  }
+}
+
+/* 列表錯落進場：每項延遲 --i × 35ms（呼叫端限制前幾項） */
+@utility stagger-item {
+  animation: var(--animate-rise);
+  animation-delay: calc(var(--i, 0) * 35ms);
+}
+
+/* 減少動態：移除位移、震動、縮放與無限循環，保留淡入淡出與狀態色彩變化 */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-rise: 0px;
+    --motion-print: 0%;
+    --motion-pop: 1;
+    --motion-shake: 0px;
+    --motion-press: 1;
+  }
+
+  .animate-live,
+  .animate-caret {
+    animation: none;
+  }
+
+  .disclosure,
+  .disclosure-fade {
+    transition-duration: 1ms;
   }
 }
 

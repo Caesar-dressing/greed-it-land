@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute'
+import { BlinkCaret } from '@/components/ui/BlinkCaret'
 import { AppShell } from '@/components/layout/AppShell'
 import { AuthProvider } from '@/context/AuthContext'
 import { SquadProvider } from '@/context/SquadContext'
@@ -18,7 +19,8 @@ function MapLoading() {
   return (
     <div className="flex min-h-[60dvh] items-center justify-center px-4">
       <span className="meta text-ink-muted" role="status">
-        LOADING MAP...
+        LOADING MAP
+        <BlinkCaret />
       </span>
     </div>
   )

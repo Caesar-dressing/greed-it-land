@@ -1,4 +1,5 @@
 import { MapPin } from 'lucide-react'
+import { LiveDot } from '@/components/ui/LiveDot'
 import { NoBadge } from '@/components/ui/NoBadge'
 import { SealedBlock } from '@/components/ui/SealedBlock'
 import { PARK_LOCATIONS } from '@/data/locations'
@@ -62,7 +63,7 @@ export function LocationList() {
           <span className="meta text-ink-muted">12.06 09:00</span>
         </div>
         {stationsUnlocked ? (
-          <ul className="divide-y divide-ink border border-ink bg-paper">
+          <ul className="animate-print divide-y divide-ink border border-ink bg-paper">
             {STATION_LOCATIONS.map((location) => {
               const isLive = location.stationNumber === liveStation
               const isNext = location.stationNumber === nextStation
@@ -79,7 +80,10 @@ export function LocationList() {
                     </div>
                   </div>
                   {isLive ? (
-                    <span className="meta shrink-0 bg-alert px-1.5 py-0.5 font-semibold text-paper">● 目前關卡</span>
+                    <span className="meta inline-flex shrink-0 items-center gap-1 bg-alert px-1.5 py-0.5 font-semibold text-paper">
+                      <LiveDot />
+                      目前關卡
+                    </span>
                   ) : isNext ? (
                     <span className="meta shrink-0 border border-ink px-1.5 py-0.5 font-semibold">→ 下一關</span>
                   ) : null}

@@ -13,7 +13,7 @@ interface SealedBlockProps {
  */
 export function SealedBlock({ unlockLabel, title, description, label = 'CLASSIFIED' }: SealedBlockProps) {
   return (
-    <div className="border border-ink bg-stone text-ink" role="note">
+    <div className="animate-print border border-ink bg-stone text-ink" role="note">
       <div className="flex items-center justify-between gap-2 border-b border-ink bg-ink px-3 py-2 text-paper">
         <span className="meta inline-flex items-center gap-1.5 font-semibold">
           <Lock className="h-3.5 w-3.5" aria-hidden="true" />

@@ -43,7 +43,7 @@ export function StoryTab() {
             <h2 className="text-2xl font-black leading-snug">{chapter.title}</h2>
 
             {unlocked ? (
-              <div className={`mt-4 space-y-3 border-t pt-4 ${dark ? 'border-paper/25' : 'border-ink/25'}`}>
+              <div className={`mt-4 animate-print space-y-3 border-t pt-4 ${dark ? 'border-paper/25' : 'border-ink/25'}`}>
                 {chapter.paragraphs.map((paragraph) => (
                   <p key={paragraph} className="text-[15px] leading-[1.75]">
                     {paragraph}

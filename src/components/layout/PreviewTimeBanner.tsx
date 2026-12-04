@@ -1,7 +1,7 @@
-import { ChevronDown, ChevronUp, X } from 'lucide-react'
+import { ChevronDown, X } from 'lucide-react'
 import { useState } from 'react'
+import { Collapse } from '@/components/ui/Collapse'
 import { useTime } from '@/hooks/useTime'
-import { formatTaipeiFull } from '@/lib/time'
 
 const PRESETS = [
   { label: '行前', value: '2026-12-05T07:30' },
@@ -23,21 +23,21 @@ export function PreviewTimeBanner() {
     <div className="border-b border-ink bg-alert text-paper">
       <div className="flex items-center justify-between gap-2 px-3 py-1.5">
         <span className="meta min-w-0 truncate font-semibold">
-          PREVIEW // {formatTaipeiFull(now)} (UTC+8)
+          PREVIEW // {now.format('MM-DD HH:mm')} UTC+8
         </span>
         <div className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
             onClick={() => setOpen((prev) => !prev)}
             aria-expanded={open}
+            aria-controls="preview-presets"
             className="meta inline-flex min-h-[32px] items-center gap-1 border border-paper/60 px-2 text-paper hover:bg-paper hover:text-alert"
           >
             切換時段
-            {open ? (
-              <ChevronUp className="h-3 w-3" aria-hidden="true" />
-            ) : (
-              <ChevronDown className="h-3 w-3" aria-hidden="true" />
-            )}
+            <ChevronDown
+              className={`h-3 w-3 transition-transform duration-200 ease-snap ${open ? 'rotate-180' : ''}`}
+              aria-hidden="true"
+            />
           </button>
           <button
             type="button"
@@ -52,7 +52,7 @@ export function PreviewTimeBanner() {
           </button>
         </div>
       </div>
-      {open ? (
+      <Collapse open={open} id="preview-presets">
         <div className="grid grid-cols-3 border-t border-paper/40">
           {PRESETS.map((preset, index) => {
             const active = previewRaw === preset.value
@@ -74,7 +74,7 @@ export function PreviewTimeBanner() {
             )
           })}
         </div>
-      ) : null}
+      </Collapse>
     </div>
   )
 }

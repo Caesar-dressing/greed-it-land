@@ -1,9 +1,13 @@
-import { ArrowRight, Bell, ChevronDown, ChevronUp, Clock, MapPin } from 'lucide-react'
+import { ArrowRight, Bell, ChevronDown, Clock, MapPin } from 'lucide-react'
+import type { CSSProperties } from 'react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { HunterLicenseCard } from '@/components/license/HunterLicenseCard'
 import { SquadPicker } from '@/components/squad/SquadPicker'
+import { Collapse } from '@/components/ui/Collapse'
+import { LiveDot } from '@/components/ui/LiveDot'
 import { NoBadge } from '@/components/ui/NoBadge'
+import type { AnnouncementItem } from '@/data/announcements'
 import { ANNOUNCEMENTS } from '@/data/announcements'
 import { ALL_SCHEDULE } from '@/data/schedule'
 import { SITE_CONFIG } from '@/data/siteConfig'
@@ -45,9 +49,8 @@ export function LicensePage() {
   const releasedCount = currentAnnouncements.length + expiredAnnouncements.length
   const collapsedAnnouncements = currentAnnouncements.slice(0, 3)
 
-  const displayedAnnouncements = showAllAnnouncements
-    ? [...currentAnnouncements, ...expiredAnnouncements]
-    : collapsedAnnouncements
+  const extraAnnouncements = [...currentAnnouncements.slice(3), ...expiredAnnouncements]
+  const displayedCount = showAllAnnouncements ? releasedCount : collapsedAnnouncements.length
 
   return (
     <div>
@@ -123,7 +126,7 @@ export function LicensePage() {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 bg-alert px-2 py-0.5 meta font-semibold text-paper">
-                <span className="inline-block h-1.5 w-1.5 bg-paper" aria-hidden="true" />
+                <LiveDot />
                 LIVE NOW
               </span>
               <Link
@@ -187,57 +190,44 @@ export function LicensePage() {
             </h2>
           </div>
           <span className="meta text-ink-muted">
-            {displayedAnnouncements.length}/{releasedCount}
+            {displayedCount}/{releasedCount}
           </span>
         </div>
 
         <ul className="divide-y divide-ink/25 border border-ink">
-          {displayedAnnouncements.length === 0 ? (
+          {collapsedAnnouncements.length === 0 ? (
             <li className="bg-paper p-3.5 text-sm font-medium text-ink-muted">
               目前沒有新的旅團情報，請留意隊輔通知。
             </li>
           ) : null}
-          {displayedAnnouncements.map((item) => {
-            const isAlert = item.level === 'urgent' || item.level === 'rain'
-            return (
-              <li
-                key={item.id}
-                className={`p-3.5 ${isAlert ? 'border-l-4 border-l-alert bg-paper' : 'bg-paper'}`}
-              >
-                <div className="mb-1 flex items-center justify-between gap-2">
-                  <span
-                    className={`meta px-1.5 py-0.5 font-semibold ${
-                      isAlert ? 'bg-alert text-paper' : 'bg-ink text-paper'
-                    }`}
-                  >
-                    {item.tag}
-                  </span>
-                  {item.pinned ? <span className="meta text-ink-muted">PINNED</span> : null}
-                </div>
-                <h3 className="text-base font-bold leading-snug text-ink">{item.title}</h3>
-                <p className="mt-1 text-sm leading-relaxed text-ink-muted">{item.body}</p>
-              </li>
-            )
-          })}
+          {collapsedAnnouncements.map((item, index) => (
+            <AnnouncementCard key={item.id} item={item} index={index} />
+          ))}
         </ul>
 
-        {releasedCount > collapsedAnnouncements.length ? (
-          <button
-            type="button"
-            onClick={() => setShowAllAnnouncements((prev) => !prev)}
-            className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-1.5 border border-ink bg-paper px-3 py-2 text-sm font-bold text-ink hover:bg-ink hover:text-paper"
-          >
-            {showAllAnnouncements ? (
-              <>
-                收合公告 <ChevronUp className="h-4 w-4" aria-hidden="true" />
-              </>
-            ) : (
-              <>
-                查看全部 {releasedCount} 則旅團情報{' '}
-                <ChevronDown className="h-4 w-4" aria-hidden="true" />
-              </>
-            )}
-          </button>
+        {extraAnnouncements.length > 0 ? (
+          <>
+            <Collapse open={showAllAnnouncements} id="more-announcements">
+              <ul className="divide-y divide-ink/25 border-x border-b border-ink">
+                {extraAnnouncements.map((item) => (
+                  <AnnouncementCard key={item.id} item={item} index={0} />
+                ))}
+              </ul>
+            </Collapse>
+            <button
+              type="button"
+              aria-expanded={showAllAnnouncements}
+              aria-controls="more-announcements"
+              onClick={() => setShowAllAnnouncements((prev) => !prev)}
+              className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-1.5 border border-ink bg-paper px-3 py-2 text-sm font-bold text-ink hover:bg-ink hover:text-paper"
+            >
+              {showAllAnnouncements ? '收合公告' : `查看全部 ${releasedCount} 則旅團情報`}
+              <ChevronDown
+                className={`h-4 w-4 transition-transform duration-200 ease-snap ${showAllAnnouncements ? 'rotate-180' : ''}`}
+                aria-hidden="true"
+              />
+            </button>
+          </>
         ) : null}
       </section>
 
@@ -288,5 +278,29 @@ export function LicensePage() {
         </div>
       </section>
     </div>
+  )
+}
+
+interface AnnouncementCardProps {
+  item: AnnouncementItem
+  index: number
+}
+
+/** 公告卡片：前幾則輕量錯落進場；緊急／雨天以暗紅標籤區分 */
+function AnnouncementCard({ item, index }: AnnouncementCardProps) {
+  const isAlert = item.level === 'urgent' || item.level === 'rain'
+  return (
+    <li className="stagger-item bg-paper p-3.5" style={{ '--i': Math.min(index, 3) } as CSSProperties}>
+      <div className="mb-1 flex items-center justify-between gap-2">
+        <span
+          className={`meta px-1.5 py-0.5 font-semibold ${isAlert ? 'bg-alert text-paper' : 'bg-ink text-paper'}`}
+        >
+          {item.tag}
+        </span>
+        {item.pinned ? <span className="meta text-ink-muted">PINNED</span> : null}
+      </div>
+      <h3 className="text-base font-bold leading-snug text-ink">{item.title}</h3>
+      <p className="mt-1 text-sm leading-relaxed text-ink-muted">{item.body}</p>
+    </li>
   )
 }

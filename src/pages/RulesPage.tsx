@@ -1,5 +1,6 @@
-import { Check, Minus, Plus, RotateCcw } from 'lucide-react'
+import { Check, Plus, RotateCcw } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import { Collapse } from '@/components/ui/Collapse'
 import { NoBadge } from '@/components/ui/NoBadge'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import { FAQ_ITEMS, HUNTER_RULES, PACKING_GROUPS } from '@/data/rules'
@@ -34,6 +35,8 @@ export function RulesPage() {
     setCheckedMap((prev) => ({ ...prev, [id]: !prev[id] }))
   }
 
+  const allReady = totalPackingCount > 0 && checkedCount === totalPackingCount
+
   const resetPacking = () => {
     setCheckedMap({})
   }
@@ -67,7 +70,7 @@ export function RulesPage() {
             role="tab"
             aria-selected={activeTab === tab.id}
             onClick={() => setActiveTab(tab.id)}
-            className={`min-h-[50px] px-2 py-2 text-center transition-colors ${
+            className={`min-h-[50px] px-2 py-2 text-center ${
               activeTab === tab.id
                 ? 'bg-ink text-paper'
                 : 'bg-paper text-ink hover:bg-stone/40'
@@ -81,7 +84,7 @@ export function RulesPage() {
 
       {/* TAB 1: 獵人守則（注意事項） */}
       {activeTab === 'rules' ? (
-        <div className="divide-y divide-ink">
+        <div key="rules" className="animate-rise divide-y divide-ink">
           {HUNTER_RULES.map((section) => {
             const isInk = section.tone === 'ink'
             const isStone = section.tone === 'stone'
@@ -131,12 +134,20 @@ export function RulesPage() {
 
       {/* TAB 2: 攜帶物品清單（localStorage 持久化） */}
       {activeTab === 'packing' ? (
-        <div className="bg-paper">
+        <div key="packing" className="animate-rise bg-paper">
           {/* 完成進度列 */}
           <div className="border-b border-ink bg-stone px-4 py-4">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <span className="meta text-ink-muted">CHECKLIST PROGRESS</span>
+                <span className="meta flex items-center gap-2 text-ink-muted">
+                  CHECKLIST PROGRESS
+                  {allReady ? (
+                    <span className="inline-flex animate-pop items-center gap-1 bg-ink px-1.5 py-0.5 font-semibold text-paper">
+                      <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
+                      ALL READY
+                    </span>
+                  ) : null}
+                </span>
                 <p className="font-display text-2xl font-bold leading-tight tabular-nums">
                   {String(checkedCount).padStart(2, '0')} / {String(totalPackingCount).padStart(2, '0')}{' '}
                   <span className="text-sm font-sans font-bold">項已準備</span>
@@ -145,18 +156,25 @@ export function RulesPage() {
               <button
                 type="button"
                 onClick={resetPacking}
-                className="inline-flex min-h-[40px] items-center gap-1.5 border border-ink bg-paper px-3 py-1.5 text-xs font-bold text-ink hover:bg-ink hover:text-paper"
+                className="inline-flex min-h-[44px] items-center gap-1.5 border border-ink bg-paper px-3 py-1.5 text-xs font-bold text-ink hover:bg-ink hover:text-paper"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 重置勾選
               </button>
             </div>
 
-            <div className="mt-3 h-2 w-full border border-ink bg-paper">
+            <div
+              className="mt-3 h-2 w-full overflow-hidden border border-ink bg-paper"
+              role="progressbar"
+              aria-label="攜帶清單完成度"
+              aria-valuemin={0}
+              aria-valuemax={totalPackingCount}
+              aria-valuenow={checkedCount}
+            >
               <div
-                className="h-full bg-ink transition-all duration-200"
+                className="h-full w-full origin-left bg-ink transition-transform duration-300 ease-snap"
                 style={{
-                  width: `${totalPackingCount > 0 ? Math.round((checkedCount / totalPackingCount) * 100) : 0}%`,
+                  transform: `scaleX(${totalPackingCount > 0 ? checkedCount / totalPackingCount : 0})`,
                 }}
               />
             </div>
@@ -175,26 +193,30 @@ export function RulesPage() {
                     const checked = Boolean(checkedMap[item.id])
                     return (
                       <li key={item.id}>
-                        <label className="flex min-h-[52px] cursor-pointer items-start gap-3 px-3.5 py-3 hover:bg-stone/25">
+                        <label
+                          data-press
+                          className="flex min-h-[52px] cursor-pointer items-start gap-3 px-3.5 py-3 hover:bg-stone/25"
+                        >
                           <input
                             type="checkbox"
                             checked={checked}
                             onChange={() => toggleItem(item.id)}
-                            className="sr-only"
+                            className="peer sr-only"
                           />
                           <span
                             aria-hidden="true"
-                            className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center border border-ink ${
-                              checked ? 'bg-ink text-paper' : 'bg-paper text-transparent'
+                            className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center border border-ink transition-colors duration-150 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ink ${
+                              checked ? 'bg-ink text-paper' : 'bg-paper'
                             }`}
                           >
-                            <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                            {checked ? <Check className="h-3.5 w-3.5 animate-pop" strokeWidth={3} /> : null}
                           </span>
                           <span className="min-w-0 flex-1">
                             <span
-                              className={`block text-[15px] font-bold leading-snug ${
-                                checked ? 'text-ink-muted line-through' : 'text-ink'
+                              className={`strike-line relative inline-block text-[15px] font-bold leading-snug transition-colors duration-200 ${
+                                checked ? 'text-ink-muted' : 'text-ink'
                               }`}
+                              data-checked={checked}
                             >
                               {item.label}
                             </span>
@@ -217,7 +239,7 @@ export function RulesPage() {
 
       {/* TAB 3: 新手獵人 Q&A */}
       {activeTab === 'faq' ? (
-        <section className="px-4 py-5">
+        <section key="faq" className="animate-rise px-4 py-5">
           <div className="mb-3 flex items-end justify-between border-b border-ink pb-2">
             <h2 className="text-base font-bold text-ink">新手獵人 Q&A</h2>
             <span className="meta text-ink-muted">{FAQ_ITEMS.length} QUESTIONS</span>
@@ -232,7 +254,8 @@ export function RulesPage() {
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setOpenFaqId(isOpen ? null : faq.id)}
-                    className={`flex min-h-[54px] w-full items-center justify-between gap-3 px-3.5 py-3 text-left transition-colors ${
+                    aria-controls={`faq-${faq.id}`}
+                    className={`flex min-h-[54px] w-full items-center justify-between gap-3 px-3.5 py-3 text-left ${
                       isOpen ? 'bg-ink text-paper' : 'bg-paper text-ink hover:bg-stone/30'
                     }`}
                   >
@@ -246,17 +269,16 @@ export function RulesPage() {
                       </span>
                       <span className="text-[15px] font-bold leading-snug">{faq.question}</span>
                     </span>
-                    {isOpen ? (
-                      <Minus className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    ) : (
-                      <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    )}
+                    <Plus
+                      className={`h-4 w-4 shrink-0 transition-transform duration-200 ease-snap ${isOpen ? 'rotate-45' : ''}`}
+                      aria-hidden="true"
+                    />
                   </button>
-                  {isOpen ? (
+                  <Collapse open={isOpen} id={`faq-${faq.id}`}>
                     <div className="border-t border-ink/20 bg-stone/30 px-4 py-3.5 text-[15px] leading-relaxed text-ink">
                       {faq.answer}
                     </div>
-                  ) : null}
+                  </Collapse>
                 </div>
               )
             })}

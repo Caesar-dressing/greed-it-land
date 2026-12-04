@@ -2,6 +2,7 @@ import { ArrowRight, Eye, EyeOff } from 'lucide-react'
 import type { FormEvent } from 'react'
 import { useId, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { BlinkCaret } from '@/components/ui/BlinkCaret'
 import { LOGIN_FALLBACK_ERROR } from '@/lib/authApi'
 import { useAuth } from '@/hooks/useAuth'
 
@@ -20,6 +21,8 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  // 每次失敗遞增，讓錯誤訊息重新掛載並再次觸發震動
+  const [errorAttempt, setErrorAttempt] = useState(0)
   const idField = useId()
   const pwField = useId()
   const errorId = useId()
@@ -38,6 +41,7 @@ export function LoginPage() {
     const trimmedId = studentId.trim()
     if (!/^\d{8}$/.test(trimmedId) || password === '') {
       setError(LOGIN_FALLBACK_ERROR)
+      setErrorAttempt((n) => n + 1)
       return
     }
     setSubmitting(true)
@@ -48,6 +52,7 @@ export function LoginPage() {
       navigate(target, { replace: true })
     } else {
       setError(result.error)
+      setErrorAttempt((n) => n + 1)
       setPassword('')
     }
   }
@@ -127,9 +132,10 @@ export function LoginPage() {
 
           {error ? (
             <p
+              key={errorAttempt}
               id={errorId}
               role="alert"
-              className="border-b border-ink border-l-4 border-l-alert bg-paper px-3 py-2.5 text-sm font-bold text-alert"
+              className="animate-shake border-b border-ink bg-alert px-3 py-2.5 text-sm font-bold text-paper"
             >
               {error}
             </p>
@@ -141,7 +147,10 @@ export function LoginPage() {
             className="flex min-h-[52px] w-full items-center justify-center gap-2 bg-ink px-4 text-base font-bold text-paper hover:bg-ink/90 disabled:cursor-wait disabled:opacity-70"
           >
             {submitting ? (
-              <span className="meta text-paper">VERIFYING...</span>
+              <span className="meta text-paper">
+                VERIFYING
+                <BlinkCaret />
+              </span>
             ) : (
               <>
                 出示執照・登入 <ArrowRight className="h-4 w-4" aria-hidden="true" />

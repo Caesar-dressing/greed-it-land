@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
+import { BlinkCaret } from '@/components/ui/BlinkCaret'
 import { useAuth } from '@/hooks/useAuth'
 import { useTime } from '@/hooks/useTime'
 
@@ -20,7 +21,8 @@ export function ProtectedRoute({ children }: ProtectedRouteProps) {
           <span className="font-sans text-[0.78em] font-black">№</span> 115
         </span>
         <span className="meta text-ink-muted" role="status">
-          VERIFYING LICENSE...
+          VERIFYING LICENSE
+          <BlinkCaret />
         </span>
       </div>
     )

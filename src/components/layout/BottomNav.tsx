@@ -26,7 +26,7 @@ export function BottomNav() {
                 end={item.end}
                 className={({ isActive }) =>
                   [
-                    'flex min-h-[58px] flex-col items-center justify-center gap-0.5 px-1 py-2 transition-colors',
+                    'flex min-h-[58px] flex-col items-center justify-center gap-0.5 px-1 py-2',
                     isActive
                       ? 'bg-ink text-paper'
                       : 'bg-paper text-ink hover:bg-stone/40',

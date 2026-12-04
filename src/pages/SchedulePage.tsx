@@ -1,5 +1,7 @@
-import { ChevronDown, ChevronUp, MapPin, Music } from 'lucide-react'
+import { ChevronDown, MapPin, Music } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { Collapse } from '@/components/ui/Collapse'
+import { LiveDot } from '@/components/ui/LiveDot'
 import { NoBadge } from '@/components/ui/NoBadge'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 import {
@@ -21,7 +23,10 @@ export function SchedulePage() {
   // 12/6 當天預設切到 Day 2，其餘時間預設 Day 1
   const defaultDay: 1 | 2 = now.format('YYYY-MM-DD') === '2026-12-06' ? 2 : 1
   const [selectedDay, setSelectedDay] = useState<1 | 2>(defaultDay)
-  const [partyOpen, setPartyOpen] = useState(false)
+  // 晚會進行中（19:30–21:30）預設展開節目單
+  const [partyOpen, setPartyOpen] = useState(() =>
+    isInRange(now, '2026-12-05T19:30:00+08:00', '2026-12-05T21:30:00+08:00'),
+  )
 
   const items = selectedDay === 1 ? DAY1_SCHEDULE : DAY2_SCHEDULE
 
@@ -54,7 +59,7 @@ export function SchedulePage() {
           role="tab"
           aria-selected={selectedDay === 1}
           onClick={() => setSelectedDay(1)}
-          className={`min-h-[52px] px-3 py-2.5 text-left transition-colors ${
+          className={`min-h-[52px] px-3 py-2.5 text-left ${
             selectedDay === 1
               ? 'bg-ink text-paper'
               : 'bg-paper text-ink hover:bg-stone/40'
@@ -68,7 +73,7 @@ export function SchedulePage() {
           role="tab"
           aria-selected={selectedDay === 2}
           onClick={() => setSelectedDay(2)}
-          className={`min-h-[52px] px-3 py-2.5 text-left transition-colors ${
+          className={`min-h-[52px] px-3 py-2.5 text-left ${
             selectedDay === 2
               ? 'bg-ink text-paper'
               : 'bg-paper text-ink hover:bg-stone/40'
@@ -80,21 +85,25 @@ export function SchedulePage() {
       </div>
 
       {/* 行程時間軸 */}
-      <ol className="divide-y divide-ink/25 border-b border-ink bg-paper">
+      <ol key={selectedDay} className="animate-rise divide-y divide-ink/25 border-b border-ink bg-paper">
         {items.map((item) => {
           const isLive = isInRange(now, item.startAt, item.endAt)
           const isNext = !isLive && item.id === nextScheduleId
+          const end = parseTaipei(item.endAt)
+          const isPast = !isLive && end !== null && !now.isBefore(end)
           const isCancelledByRain = Boolean(SITE_CONFIG.rainPlanActive && item.rainCancel)
 
           return (
             <li
               key={item.id}
-              className={`px-4 py-3.5 transition-colors ${
+              className={`px-4 py-3.5 transition-colors duration-200 ${
                 isLive
                   ? 'bg-ink text-paper'
-                  : item.highlight
-                    ? 'bg-stone/35 text-ink'
-                    : 'bg-paper text-ink'
+                  : isPast
+                    ? 'bg-paper text-ink-muted'
+                    : item.highlight
+                      ? 'bg-stone/35 text-ink'
+                      : 'bg-paper text-ink'
               }`}
             >
               <div className="grid grid-cols-[72px_1fr] items-start gap-3">
@@ -102,14 +111,14 @@ export function SchedulePage() {
                 <div className="pt-0.5">
                   <p
                     className={`font-mono text-base font-semibold leading-tight tabular-nums ${
-                      isLive ? 'text-paper' : 'text-ink'
+                      isLive ? 'text-paper' : isPast ? 'text-ink-muted' : 'text-ink'
                     }`}
                   >
                     {item.timeLabel}
                   </p>
                   {isLive ? (
                     <span className="mt-1.5 inline-flex items-center gap-1 bg-alert px-1.5 py-0.5 meta font-semibold text-paper">
-                      <span className="inline-block h-1.5 w-1.5 bg-paper" aria-hidden="true" />
+                      <LiveDot />
                       LIVE
                     </span>
                   ) : isNext ? (
@@ -148,7 +157,7 @@ export function SchedulePage() {
                   {item.note ? (
                     <p
                       className={`mt-1 text-sm leading-snug ${
-                        isLive ? 'text-paper/90' : 'text-ink'
+                        isLive ? 'text-paper/90' : isPast ? 'text-ink-muted' : 'text-ink'
                       }`}
                     >
                       {item.note}
@@ -167,6 +176,7 @@ export function SchedulePage() {
           <button
             type="button"
             aria-expanded={partyOpen}
+            aria-controls="evening-program"
             onClick={() => setPartyOpen((prev) => !prev)}
             className="flex min-h-[56px] w-full items-center justify-between gap-3 border border-ink bg-ink px-4 py-3 text-left text-paper"
           >
@@ -174,17 +184,16 @@ export function SchedulePage() {
               <Music className="h-5 w-5 shrink-0" aria-hidden="true" />
               <div>
                 <span className="meta block text-paper-muted">12.05 // 19:30–21:15 會議室</span>
-                <span className="text-base font-bold text-paper">晚會節目單（點此展開）</span>
+                <span className="text-base font-bold text-paper">晚會節目單（{partyOpen ? '點此收合' : '點此展開'}）</span>
               </div>
             </div>
-            {partyOpen ? (
-              <ChevronUp className="h-5 w-5 shrink-0" aria-hidden="true" />
-            ) : (
-              <ChevronDown className="h-5 w-5 shrink-0" aria-hidden="true" />
-            )}
+            <ChevronDown
+              className={`h-5 w-5 shrink-0 transition-transform duration-200 ease-snap ${partyOpen ? 'rotate-180' : ''}`}
+              aria-hidden="true"
+            />
           </button>
 
-          {partyOpen ? (
+          <Collapse open={partyOpen} id="evening-program">
             <div className="border-x border-b border-ink bg-paper">
               <div className="border-b border-ink bg-stone/40 px-4 py-2.5 text-sm font-medium text-ink">
                 {EVENING_PROGRAM_NOTE}
@@ -197,7 +206,7 @@ export function SchedulePage() {
                       slot.isRaffle
                         ? 'bg-ink text-paper'
                         : squadId !== null && slot.squadNumber === squadId
-                          ? 'border-l-4 border-l-ink bg-stone text-ink'
+                          ? 'bg-stone text-ink'
                           : 'bg-paper text-ink'
                     }`}
                   >
@@ -214,7 +223,7 @@ export function SchedulePage() {
                     {slot.squadNumber ? (
                       <span className="inline-flex items-center gap-1.5">
                         {squadId !== null && slot.squadNumber === squadId ? (
-                          <span className="meta font-semibold text-ink">MY SQUAD</span>
+                          <span className="meta bg-ink px-1.5 py-0.5 font-semibold text-paper">MY SQUAD</span>
                         ) : null}
                         <NoBadge value={slot.squadNumber} size="sm" />
                       </span>
@@ -227,7 +236,7 @@ export function SchedulePage() {
                 ))}
               </ol>
             </div>
-          ) : null}
+          </Collapse>
         </section>
       ) : null}
     </div>
