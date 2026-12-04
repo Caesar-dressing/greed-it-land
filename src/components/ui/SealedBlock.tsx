@@ -24,7 +24,7 @@ export function SealedBlock({ unlockLabel, title, description, label = 'CLASSIFI
       <div className="px-3 py-3.5">
         <p className="text-base font-bold leading-snug">{title}</p>
         {description ? (
-          <p className="mt-1 text-sm leading-relaxed text-ink-muted">{description}</p>
+          <p className="mt-1 text-sm leading-relaxed text-ink">{description}</p>
         ) : null}
         {/* 純裝飾的塗黑條，不含任何真實內容 */}
         <div className="mt-3 space-y-1.5" aria-hidden="true">

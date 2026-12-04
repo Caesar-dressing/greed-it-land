@@ -48,7 +48,7 @@ export function HintsTab() {
               {unlocked ? (
                 <p className="mt-2 text-[15px] font-medium leading-relaxed text-ink">{hint.body}</p>
               ) : (
-                <p className="mt-2 text-sm text-ink-muted">情報尚未解鎖。</p>
+                <p className="mt-2 text-sm text-ink">情報尚未解鎖。</p>
               )}
             </li>
           )

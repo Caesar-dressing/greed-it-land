@@ -153,6 +153,14 @@
     outline-offset: 2px;
   }
 
+  /*
+   * 有底色的按鈕／分頁／連結：焦點框畫在元件內側，用文字色對比元件自身底色，
+   * 避免「炭黑按鈕＋米白文字」放在米白區塊時外框隱形。
+   */
+  :where(button, a[href], summary, [role='tab']):focus-visible {
+    outline-offset: -4px;
+  }
+
   ::selection {
     background-color: var(--color-ink);
     color: var(--color-paper);

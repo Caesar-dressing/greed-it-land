@@ -48,12 +48,12 @@ export function SquadPicker() {
         {squadId && bus ? (
           <p className="text-sm font-bold">
             第 {squadId} 小隊 → 搭乘 <span className="font-display text-lg">{bus} 車</span>
-            <span className="ml-1 font-medium text-ink-muted">
+            <span className="ml-1 font-medium text-ink">
               （{bus === 'A' ? '第 1～3 小隊' : '第 4～6 小隊'}）
             </span>
           </p>
         ) : (
-          <p className="text-sm font-medium text-ink-muted">
+          <p className="text-sm font-medium text-ink">
             點選你的小隊，網站會記住並顯示你的遊覽車與晚會表演時段。
           </p>
         )}

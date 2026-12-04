@@ -101,7 +101,7 @@ export function RulesPage() {
                     <NoBadge value={section.number} inverted={isInk} size="sm" />
                     <h2 className="text-lg font-bold">{section.zhTitle}</h2>
                   </div>
-                  <span className={`meta ${isInk ? 'text-paper-muted' : 'text-ink-muted'}`}>
+                  <span className={`meta ${isInk ? 'text-paper-muted' : isStone ? 'text-ink' : 'text-ink-muted'}`}>
                     {section.enTitle}
                   </span>
                 </div>
@@ -139,7 +139,7 @@ export function RulesPage() {
           <div className="border-b border-ink bg-stone px-4 py-4">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <span className="meta flex items-center gap-2 text-ink-muted">
+                <span className="meta flex items-center gap-2 text-ink">
                   CHECKLIST PROGRESS
                   {allReady ? (
                     <span className="inline-flex animate-pop items-center gap-1 bg-ink px-1.5 py-0.5 font-semibold text-paper">

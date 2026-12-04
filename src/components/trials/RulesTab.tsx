@@ -107,7 +107,9 @@ function Day1Rules() {
                   <span className="meta shrink-0 font-semibold">{bonusOpen ? 'OPEN' : '15:00 開放'}</span>
                 ) : null}
               </div>
-              <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">{station.description}</p>
+              <p className={`mt-1.5 text-sm leading-relaxed ${station.isBonus ? 'text-ink' : 'text-ink-muted'}`}>
+                {station.description}
+              </p>
             </li>
           ))}
         </ul>

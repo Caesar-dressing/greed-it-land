@@ -86,7 +86,7 @@ export function LicensePage() {
           <div>
             <div className="mb-3 flex items-center justify-between">
               <span className="meta font-semibold text-ink">COUNTDOWN // 距離集合出發</span>
-              <span className="meta text-ink-muted">12.05 08:00</span>
+              <span className="meta text-ink">12.05 08:00</span>
             </div>
 
             <div className="grid grid-cols-3 divide-x divide-ink border border-ink bg-paper">

@@ -24,6 +24,8 @@ npm run build    # tsc -b（app / node / api 三份 tsconfig）+ vite build
 | 補最終試煉規則 | `src/data/trials.ts`：`FINAL_TRIAL_RULE_NOTICE.rulesDisplay`（目前為「14:00 現場公布」） |
 | 補其他未定細節 | 搜尋 `TODO(現場更新)`：BONUS 關、副線計分、第五關運水、扭蛋點數、房卡交還、回程下車地點 |
 | 更新登入名單 | 名單放 `docs/members.csv`（已 gitignore）→ 執行下方指令 → 貼到 Vercel 的 `MEMBERS_JSON` → Vercel 按 Redeploy |
+| 換園區地圖後重新對位關卡 | `src/data/locations.ts` 的 `mapPosition`（佔圖片寬／高的百分比） |
+| 資料處理方式有變（新欄位、Cookie、第三方服務、保存期限、聯絡方式） | **同步更新** `src/data/privacy.ts` 並修改 `PRIVACY_UPDATED_AT`（`/privacy` 頁） |
 
 ```powershell
 node scripts/csv-to-members-json.mjs | Set-Clipboard
@@ -50,4 +52,4 @@ node scripts/csv-to-members-json.mjs | Set-Clipboard
 
 ## 不可放進 repo 的內容
 
-學員／隊輔姓名、學號、電話、房號；扭蛋與任務卡題目答案；前線支援物品清單；BOSS 是哪一關與隱藏事件；工作人員內部資訊；理執活身分；最後寶藏內容。`docs/members.csv`、`.env*`、`docs/GreedITLand_總檔.md` 已列入 `.gitignore`。
+學員／隊輔姓名、學號、電話、房號；扭蛋與任務卡題目答案；前線支援物品清單；BOSS 是哪一關與隱藏事件；工作人員內部資訊；理執活身分；最後寶藏內容。`docs/members.csv`、`.env*`、`docs/GreedITLand_總檔.md` 已列入 `.gitignore`。活動結束後請於 2026/12/14 前刪除 Vercel 上的 `MEMBERS_JSON`（隱私權說明已對外承諾）。

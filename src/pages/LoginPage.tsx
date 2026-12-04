@@ -93,7 +93,7 @@ export function LoginPage() {
               onChange={(event) => setStudentId(event.target.value.replace(/\D/g, '').slice(0, 8))}
               aria-invalid={error ? true : undefined}
               aria-describedby={error ? errorId : undefined}
-              className="min-h-[48px] w-full border border-ink bg-paper px-3 font-mono text-lg tracking-[0.15em] tabular-nums text-ink placeholder:font-sans placeholder:text-base placeholder:tracking-normal placeholder:text-ink-muted/70 focus:outline-2 focus:outline-offset-0 focus:outline-ink"
+              className="min-h-[48px] w-full border border-ink bg-paper px-3 font-mono text-lg tracking-[0.15em] tabular-nums text-ink placeholder:font-sans placeholder:text-base placeholder:tracking-normal placeholder:text-ink-muted focus:outline-2 focus:outline-offset-0 focus:outline-ink"
             />
           </div>
 
@@ -112,7 +112,7 @@ export function LoginPage() {
                 onChange={(event) => setPassword(event.target.value)}
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? errorId : undefined}
-                className="min-h-[48px] min-w-0 flex-1 bg-paper px-3 text-base text-ink placeholder:text-ink-muted/70 focus:outline-none"
+                className="min-h-[48px] min-w-0 flex-1 bg-paper px-3 text-base text-ink placeholder:text-ink-muted focus:outline-none"
               />
               <button
                 type="button"
@@ -158,6 +158,13 @@ export function LoginPage() {
             )}
           </button>
         </form>
+        <p className="mt-3 text-sm leading-relaxed text-ink">
+          登入即表示你了解主辦單位會依
+          <Link to="/privacy" className="mx-0.5 font-bold underline underline-offset-4">
+            隱私權與 Cookie 說明
+          </Link>
+          使用你的報名資料。
+        </p>
       </section>
 
       {/* 提示條 */}

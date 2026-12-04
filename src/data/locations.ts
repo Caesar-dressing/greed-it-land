@@ -11,6 +11,11 @@ export interface ParkLocation {
   day2Usage?: string
   note?: string
   stationNumber?: number
+  /**
+   * 在 public/map.jpg 上的位置（佔圖片寬／高的百分比，左上為 0）。
+   * 換新地圖時要重新對位；只有關卡位置使用，且 12/6 09:00 前不會渲染。
+   */
+  mapPosition?: { x: number; y: number }
 }
 
 export const PARK_LOCATIONS: readonly ParkLocation[] = [
@@ -75,6 +80,7 @@ export const PARK_LOCATIONS: readonly ParkLocation[] = [
     mapCode: '17',
     category: 'station',
     stationNumber: 1,
+    mapPosition: { x: 64.83, y: 54.24 },
     day1Usage: '第一關',
   },
   {
@@ -83,6 +89,7 @@ export const PARK_LOCATIONS: readonly ParkLocation[] = [
     mapCode: '巨蛋後方',
     category: 'station',
     stationNumber: 2,
+    mapPosition: { x: 70.52, y: 59.23 },
     day1Usage: '第二關',
   },
   {
@@ -91,6 +98,7 @@ export const PARK_LOCATIONS: readonly ParkLocation[] = [
     mapCode: '22',
     category: 'station',
     stationNumber: 3,
+    mapPosition: { x: 46.1, y: 50.58 },
     day1Usage: '第三關',
   },
   {
@@ -99,6 +107,7 @@ export const PARK_LOCATIONS: readonly ParkLocation[] = [
     mapCode: '14',
     category: 'station',
     stationNumber: 4,
+    mapPosition: { x: 56.2, y: 49.08 },
     day1Usage: '第四關',
   },
   {
@@ -107,6 +116,7 @@ export const PARK_LOCATIONS: readonly ParkLocation[] = [
     mapCode: '34',
     category: 'station',
     stationNumber: 5,
+    mapPosition: { x: 29.94, y: 49.25 },
     day1Usage: '第五關',
   },
   {
@@ -115,6 +125,8 @@ export const PARK_LOCATIONS: readonly ParkLocation[] = [
     mapCode: '大本營',
     category: 'station',
     stationNumber: 6,
+    mapPosition: { x: 67.22, y: 56.82 },
     day1Usage: '第六關',
+    note: '巨蛋會議廳與地點 17 之間的棚子',
   },
 ]

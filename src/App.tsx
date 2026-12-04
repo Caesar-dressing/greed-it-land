@@ -8,6 +8,7 @@ import { SquadProvider } from '@/context/SquadContext'
 import { TimeProvider } from '@/context/TimeContext'
 import { LicensePage } from '@/pages/LicensePage'
 import { LoginPage } from '@/pages/LoginPage'
+import { PrivacyPage } from '@/pages/PrivacyPage'
 import { RulesPage } from '@/pages/RulesPage'
 import { SchedulePage } from '@/pages/SchedulePage'
 import { TrialsPage } from '@/pages/TrialsPage'
@@ -46,6 +47,7 @@ export default function App() {
                 {/* 行程與守則免登入：登入出問題時學員仍查得到最重要的資訊 */}
                 <Route path="/schedule" element={<SchedulePage />} />
                 <Route path="/rules" element={<RulesPage />} />
+                <Route path="/privacy" element={<PrivacyPage />} />
                 <Route
                   path="/trials"
                   element={

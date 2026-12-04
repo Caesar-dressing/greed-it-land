@@ -107,7 +107,7 @@ export function HunterLicenseCard() {
         {hasSquad ? (
           <div className="stagger-item border-t border-ink bg-stone px-3 py-2.5" style={staggerStyle(5)}>
             <p className="text-sm font-bold text-ink">
-              <span className="meta mr-2 font-semibold text-ink-muted">本隊隊輔</span>
+              <span className="meta mr-2 font-semibold text-ink">本隊隊輔</span>
               {user.leaders.length > 0 ? user.leaders.join('、') : EMPTY}
             </p>
           </div>

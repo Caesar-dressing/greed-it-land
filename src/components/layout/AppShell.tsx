@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { BottomNav } from '@/components/layout/BottomNav'
 import { PreviewTimeBanner } from '@/components/layout/PreviewTimeBanner'
+import { SiteFooter } from '@/components/layout/SiteFooter'
 import { RainBanner } from '@/components/ui/RainBanner'
 import { SITE_CONFIG } from '@/data/siteConfig'
 import { useTime } from '@/hooks/useTime'
@@ -48,6 +49,7 @@ export function AppShell({ children }: AppShellProps) {
         <div key={pathname} className="animate-rise">
           {children}
         </div>
+        <SiteFooter />
       </main>
 
       <BottomNav />

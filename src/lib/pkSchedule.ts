@@ -78,3 +78,23 @@ export function getSquadSlot(squadId: number, round: number | null): SquadRoundS
   if (round === null) return null
   return getSquadRoute(squadId).find((slot) => slot.round === round) ?? null
 }
+
+export interface StationFocus {
+  /** 正在闖關的關卡編號 */
+  live: number | null
+  /** 換場中或開始前要前往的關卡編號 */
+  next: number | null
+}
+
+/** 小隊目前／下一個關卡（地圖標記與地點清單共用） */
+export function getSquadStationFocus(now: Dayjs, squadId: number | null): StationFocus {
+  if (!squadId) return { live: null, next: null }
+  const status = getPkStatus(now)
+  if (status.phase === 'playing') {
+    return { live: getSquadSlot(squadId, status.currentRound)?.stationNumber ?? null, next: null }
+  }
+  if (status.phase === 'moving' || status.phase === 'before') {
+    return { live: null, next: getSquadSlot(squadId, status.nextRound)?.stationNumber ?? null }
+  }
+  return { live: null, next: null }
+}

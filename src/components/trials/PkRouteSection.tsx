@@ -52,9 +52,9 @@ function StatusCard({ status, squadId }: StatusCardProps) {
           <span className="meta bg-alert px-2 py-0.5 font-semibold text-paper">
             {status.phase === 'moving' ? '換場移動中' : 'PK 即將開始'}
           </span>
-          <span className="meta text-ink-muted">{hhmm(status.endsAt)} 開始</span>
+          <span className="meta text-ink">{hhmm(status.endsAt)} 開始</span>
         </div>
-        <p className="mt-3 flex items-center gap-1.5 text-sm font-bold text-ink-muted">
+        <p className="mt-3 flex items-center gap-1.5 text-sm font-bold text-ink">
           下一輪（第 {next.round} 輪）
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
           前往
@@ -70,7 +70,7 @@ function StatusCard({ status, squadId }: StatusCardProps) {
   if (status.phase === 'assembly') {
     return (
       <div className="border border-ink bg-stone p-4 text-ink" aria-live="polite">
-        <span className="meta font-semibold text-ink-muted">ROUND COMPLETE</span>
+        <span className="meta font-semibold text-ink">ROUND COMPLETE</span>
         <p className="mt-2 text-xl font-black leading-snug">6 輪 PK 結束，11:20 集合前往烤肉區</p>
       </div>
     )
@@ -105,7 +105,7 @@ function RouteList({ route, status }: RouteListProps) {
             : state === 'next'
               ? 'bg-stone text-ink'
               : state === 'done'
-                ? 'bg-paper text-ink/45'
+                ? 'bg-paper text-ink-muted'
                 : 'bg-paper text-ink'
         return (
           <li
@@ -129,13 +129,13 @@ function RouteList({ route, status }: RouteListProps) {
               ) : null}
             </div>
             <div className="min-w-0">
-              <p className="meta tabular-nums opacity-80">{time ? `${time.playLabel} 闖關` : ''}</p>
+              <p className="meta tabular-nums">{time ? `${time.playLabel} 闖關` : ''}</p>
               <p className="mt-0.5 text-base font-bold leading-snug">
                 {slot.stationName}・{slot.locationCode}
               </p>
               <p className="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm">
                 <span className="font-bold">vs №{String(slot.opponentSquad).padStart(2, '0')}</span>
-                <span className="meta opacity-80">{time?.moveLabel}</span>
+                <span className="meta">{time?.moveLabel}</span>
               </p>
             </div>
           </li>

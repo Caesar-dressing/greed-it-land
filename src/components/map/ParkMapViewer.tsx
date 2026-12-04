@@ -1,6 +1,7 @@
 import { Minus, Plus, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import { TransformComponent, TransformWrapper, useControls } from 'react-zoom-pan-pinch'
+import { StationMarkers } from '@/components/map/StationMarkers'
 import { SITE_CONFIG } from '@/data/siteConfig'
 
 function MapControls() {
@@ -93,7 +94,7 @@ export function ParkMapViewer() {
               <MapPlaceholderSvg />
             ) : (
               /* 園方彩色地圖轉成黑白並與暖米白底相乘，融入炭黑／米白／石灰色票，保留所有編號與地名 */
-              <div className="isolate bg-paper">
+              <div className="relative isolate bg-paper">
                 <img
                   src={SITE_CONFIG.mapImagePath}
                   alt="西湖渡假村園區地圖"
@@ -105,13 +106,17 @@ export function ParkMapViewer() {
                   }}
                   onError={() => setImageFailed(true)}
                 />
+                {/* 關卡標記：12/6 09:00 前不渲染 */}
+                <StationMarkers />
               </div>
             )}
           </TransformComponent>
         </div>
         <MapControls />
       </TransformWrapper>
-      <p className="meta border-t border-ink bg-paper px-3 py-1.5 text-ink-muted">雙指縮放・單指拖曳</p>
+      <p className="meta border-t border-ink bg-paper px-3 py-1.5 text-ink-muted">
+        地圖來源：西湖渡假村・雙指縮放・單指拖曳
+      </p>
     </div>
   )
 }
