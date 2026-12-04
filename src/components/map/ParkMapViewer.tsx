@@ -78,22 +78,34 @@ function MapPlaceholderSvg() {
 /** 可雙指縮放／拖曳的園區地圖；載入 /map.jpg 失敗時自動改用 SVG 佔位圖 */
 export function ParkMapViewer() {
   const [imageFailed, setImageFailed] = useState(false)
+  // 依圖片原始比例撐開容器，整張地圖一眼看完；預設值為目前園區地圖（1089×1202），避免載入時版面跳動
+  const [imageRatio, setImageRatio] = useState(1089 / 1202)
 
   return (
     <div className="border border-ink bg-paper">
       <TransformWrapper minScale={1} maxScale={5} initialScale={1} centerOnInit>
-        <div className="h-[300px] w-full overflow-hidden bg-stone/30">
+        <div
+          className={`w-full overflow-hidden bg-stone/30 ${imageFailed ? 'h-[300px]' : 'max-h-[70dvh]'}`}
+          style={imageFailed ? undefined : { aspectRatio: imageRatio }}
+        >
           <TransformComponent wrapperStyle={{ width: '100%', height: '100%' }} contentStyle={{ width: '100%' }}>
             {imageFailed ? (
               <MapPlaceholderSvg />
             ) : (
-              <img
-                src={SITE_CONFIG.mapImagePath}
-                alt="西湖渡假村園區地圖"
-                className="block h-auto w-full"
-                draggable={false}
-                onError={() => setImageFailed(true)}
-              />
+              /* 園方彩色地圖轉成黑白並與暖米白底相乘，融入炭黑／米白／石灰色票，保留所有編號與地名 */
+              <div className="isolate bg-paper">
+                <img
+                  src={SITE_CONFIG.mapImagePath}
+                  alt="西湖渡假村園區地圖"
+                  className="block h-auto w-full contrast-[1.12] grayscale mix-blend-multiply"
+                  draggable={false}
+                  onLoad={(event) => {
+                    const { naturalWidth, naturalHeight } = event.currentTarget
+                    if (naturalWidth > 0 && naturalHeight > 0) setImageRatio(naturalWidth / naturalHeight)
+                  }}
+                  onError={() => setImageFailed(true)}
+                />
+              </div>
             )}
           </TransformComponent>
         </div>
