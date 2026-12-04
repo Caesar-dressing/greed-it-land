@@ -1,6 +1,7 @@
 import { ArrowRight, Bell, ChevronDown, ChevronUp, Clock, MapPin } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { SquadPicker } from '@/components/squad/SquadPicker'
 import { NoBadge } from '@/components/ui/NoBadge'
 import { ANNOUNCEMENTS } from '@/data/announcements'
 import { ALL_SCHEDULE } from '@/data/schedule'
@@ -180,6 +181,8 @@ export function LicensePage() {
           </div>
         )}
       </section>
+
+      <SquadPicker />
 
       {/* 旅團情報（公告區） */}
       <section className="border-b border-ink bg-paper px-4 py-5">

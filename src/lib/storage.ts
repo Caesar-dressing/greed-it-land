@@ -42,3 +42,28 @@ export function savePreviewTime(value: string | null): void {
     // 忽略儲存錯誤
   }
 }
+
+const SQUAD_KEY = 'greed_it_land_squad_v1'
+
+/** 讀取「我的小隊」；只接受 1–6，其餘（含被竄改的值）視為未選擇 */
+export function loadSquadId(): number | null {
+  try {
+    const raw = window.localStorage.getItem(SQUAD_KEY)
+    if (raw && /^[1-6]$/.test(raw)) return Number(raw)
+    return null
+  } catch {
+    return null
+  }
+}
+
+export function saveSquadId(value: number | null): void {
+  try {
+    if (value) {
+      window.localStorage.setItem(SQUAD_KEY, String(value))
+    } else {
+      window.localStorage.removeItem(SQUAD_KEY)
+    }
+  } catch {
+    // 忽略無痕模式或配額不足錯誤
+  }
+}

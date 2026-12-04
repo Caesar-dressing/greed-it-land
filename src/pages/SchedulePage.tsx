@@ -10,11 +10,13 @@ import {
   EVENING_PROGRAM_NOTE,
 } from '@/data/schedule'
 import { SITE_CONFIG } from '@/data/siteConfig'
+import { useSquad } from '@/hooks/useSquad'
 import { useTime } from '@/hooks/useTime'
 import { isInRange, parseTaipei } from '@/lib/time'
 
 export function SchedulePage() {
   const { now } = useTime()
+  const { squadId } = useSquad()
 
   // 12/6 當天預設切到 Day 2，其餘時間預設 Day 1
   const defaultDay: 1 | 2 = now.format('YYYY-MM-DD') === '2026-12-06' ? 2 : 1
@@ -192,7 +194,11 @@ export function SchedulePage() {
                   <li
                     key={`${slot.time}-${slot.title}`}
                     className={`flex items-center justify-between gap-3 px-4 py-2.5 ${
-                      slot.isRaffle ? 'bg-ink text-paper' : 'bg-paper text-ink'
+                      slot.isRaffle
+                        ? 'bg-ink text-paper'
+                        : squadId !== null && slot.squadNumber === squadId
+                          ? 'border-l-4 border-l-ink bg-stone text-ink'
+                          : 'bg-paper text-ink'
                     }`}
                   >
                     <div className="flex items-center gap-3">
@@ -206,7 +212,12 @@ export function SchedulePage() {
                       <span className="text-sm font-bold">{slot.title}</span>
                     </div>
                     {slot.squadNumber ? (
-                      <NoBadge value={slot.squadNumber} size="sm" />
+                      <span className="inline-flex items-center gap-1.5">
+                        {squadId !== null && slot.squadNumber === squadId ? (
+                          <span className="meta font-semibold text-ink">MY SQUAD</span>
+                        ) : null}
+                        <NoBadge value={slot.squadNumber} size="sm" />
+                      </span>
                     ) : slot.isRaffle ? (
                       <span className="meta border border-paper/50 px-1.5 py-0.5 text-paper">
                         RAFFLE

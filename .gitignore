@@ -28,3 +28,9 @@ members.csv
 .env
 .env.*
 !.env.example
+
+# 本機工作區暫存（不提交）
+.claude/
+.superpowers/
+docs/superpowers/
+docs/GreedITLand_總檔.md
