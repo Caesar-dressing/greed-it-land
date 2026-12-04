@@ -128,7 +128,7 @@ export function LicensePage() {
               </span>
               <Link
                 to="/schedule"
-                className="meta inline-flex items-center gap-1 font-semibold text-ink underline underline-offset-4"
+                className="meta -my-3 inline-flex min-h-[44px] items-center gap-1 font-semibold text-ink underline underline-offset-4"
               >
                 完整行程
                 <ArrowRight className="h-3 w-3" aria-hidden="true" />

@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute'
 import { AppShell } from '@/components/layout/AppShell'
@@ -6,10 +7,22 @@ import { SquadProvider } from '@/context/SquadContext'
 import { TimeProvider } from '@/context/TimeContext'
 import { LicensePage } from '@/pages/LicensePage'
 import { LoginPage } from '@/pages/LoginPage'
-import { MapPage } from '@/pages/MapPage'
 import { RulesPage } from '@/pages/RulesPage'
 import { SchedulePage } from '@/pages/SchedulePage'
 import { TrialsPage } from '@/pages/TrialsPage'
+
+// 地圖頁含 react-zoom-pan-pinch，拆成獨立 chunk，不拖慢首頁與登入頁
+const MapPage = lazy(() => import('@/pages/MapPage').then((m) => ({ default: m.MapPage })))
+
+function MapLoading() {
+  return (
+    <div className="flex min-h-[60dvh] items-center justify-center px-4">
+      <span className="meta text-ink-muted" role="status">
+        LOADING MAP...
+      </span>
+    </div>
+  )
+}
 
 export default function App() {
   return (
@@ -43,7 +56,9 @@ export default function App() {
                   path="/map"
                   element={
                     <ProtectedRoute>
-                      <MapPage />
+                      <Suspense fallback={<MapLoading />}>
+                        <MapPage />
+                      </Suspense>
                     </ProtectedRoute>
                   }
                 />
