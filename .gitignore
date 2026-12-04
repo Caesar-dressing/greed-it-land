@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+docs/members.csv
+members.csv
+.env
+.env.*
+!.env.example
