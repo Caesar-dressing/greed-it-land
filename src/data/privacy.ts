@@ -59,6 +59,7 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
     rows: [
       { label: '名單', value: '只存放在網站主機（Vercel）的伺服器環境變數，不會出現在網頁程式碼或公開檔案中；將於 2026/12/14 前刪除' },
       { label: '登入狀態', value: '登入後在瀏覽器存一個登入 Cookie，2026/12/7 23:59 自動失效；按「登出」會立即清除' },
+      { label: '關卡照片', value: '工作人員上傳的關卡位置照片存放在 Vercel Blob，只有登入後才拿得到連結；上傳前會在手機端重新壓縮，照片中的拍攝地點等資訊會一併移除；將於 2026/12/14 前刪除' },
       { label: '連線紀錄', value: '網站主機會依其服務規範暫存連線紀錄（例如 IP 位址），用於維運與防止濫用' },
     ],
   },
@@ -79,7 +80,7 @@ export const PRIVACY_SECTIONS: readonly PrivacySection[] = [
     id: 'third-party',
     title: '第三方服務',
     rows: [
-      { label: 'Vercel', value: '網站主機與登入驗證服務' },
+      { label: 'Vercel', value: '網站主機、登入驗證與關卡照片儲存（Vercel Blob）' },
       { label: 'Google Fonts', value: '載入網站字型時，你的瀏覽器會向 Google 傳送 IP 位址與瀏覽器資訊' },
     ],
   },

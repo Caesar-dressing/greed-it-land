@@ -6,7 +6,7 @@ import react from '@vitejs/plugin-react'
 import type { Plugin } from 'vite'
 import { defineConfig, loadEnv } from 'vite'
 
-const SERVER_ENV_KEYS = ['SITE_PASSWORD', 'SESSION_SECRET', 'MEMBERS_JSON'] as const
+const SERVER_ENV_KEYS = ['SITE_PASSWORD', 'SESSION_SECRET', 'MEMBERS_JSON', 'BLOB_READ_WRITE_TOKEN'] as const
 
 async function readBody(req: IncomingMessage): Promise<Buffer> {
   const chunks: Buffer[] = []

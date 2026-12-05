@@ -1,5 +1,6 @@
 import { LocationList } from '@/components/map/LocationList'
 import { ParkMapViewer } from '@/components/map/ParkMapViewer'
+import { StationPhotoHints } from '@/components/map/StationPhotoHints'
 import { SectionHeader } from '@/components/ui/SectionHeader'
 
 export function MapPage() {
@@ -9,6 +10,7 @@ export function MapPage() {
       <section className="border-b border-ink bg-paper px-4 py-5">
         <ParkMapViewer />
       </section>
+      <StationPhotoHints />
       <LocationList />
     </div>
   )
