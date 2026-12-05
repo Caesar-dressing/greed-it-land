@@ -12,7 +12,7 @@ export interface ParkLocation {
   note?: string
   stationNumber?: number
   /**
-   * 在 public/map.jpg 上的位置（佔圖片寬／高的百分比，左上為 0）。
+   * 在 public/map.webp 上的位置（佔圖片寬／高的百分比，左上為 0）。
    * 換新地圖時要重新對位；只有關卡位置使用，且 12/6 09:00 前不會渲染。
    */
   mapPosition?: { x: number; y: number }

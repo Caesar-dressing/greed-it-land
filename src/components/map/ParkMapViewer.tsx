@@ -1,33 +1,16 @@
-import { Minus, Plus, RotateCcw } from 'lucide-react'
-import { useState } from 'react'
-import { TransformComponent, TransformWrapper, useControls } from 'react-zoom-pan-pinch'
+import { Maximize2 } from 'lucide-react'
+import { useCallback, useState } from 'react'
+import { TransformComponent, TransformWrapper } from 'react-zoom-pan-pinch'
 import { StationMarkers } from '@/components/map/StationMarkers'
+import { FullscreenViewer } from '@/components/ui/FullscreenViewer'
 import { SITE_CONFIG } from '@/data/siteConfig'
 
-function MapControls() {
-  const { zoomIn, zoomOut, resetTransform } = useControls()
-  const buttonClass =
-    'flex min-h-[44px] items-center justify-center gap-1.5 bg-paper px-3 text-sm font-bold text-ink hover:bg-ink hover:text-paper'
-  return (
-    <div className="grid grid-cols-[1fr_1fr_1.4fr] divide-x divide-ink border-t border-ink">
-      <button type="button" onClick={() => zoomIn()} className={buttonClass} aria-label="放大地圖">
-        <Plus className="h-4 w-4" aria-hidden="true" />
-      </button>
-      <button type="button" onClick={() => zoomOut()} className={buttonClass} aria-label="縮小地圖">
-        <Minus className="h-4 w-4" aria-hidden="true" />
-      </button>
-      <button type="button" onClick={() => resetTransform()} className={buttonClass}>
-        <RotateCcw className="h-4 w-4" aria-hidden="true" />
-        RESET
-      </button>
-    </div>
-  )
-}
+const { width: MAP_WIDTH, height: MAP_HEIGHT } = SITE_CONFIG.mapImageSize
 
 const GRID_COLS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H']
 const GRID_ROWS = ['01', '02', '03', '04', '05', '06']
 
-/** public/map.jpg 尚未置入時的黑白瑞士網格佔位圖（不含任何地點標記） */
+/** 地圖圖片載入失敗時的黑白瑞士網格佔位圖（不含任何地點標記） */
 function MapPlaceholderSvg() {
   return (
     <svg
@@ -70,53 +53,90 @@ function MapPlaceholderSvg() {
         西湖渡假村・園區地圖影像待置入
       </text>
       <text x="792" y="590" textAnchor="end" fontFamily="IBM Plex Mono, monospace" fontSize="12" fill="#524E48">
-        PUBLIC/MAP.JPG
+        MAP IMAGE
       </text>
     </svg>
   )
 }
 
-/** 可雙指縮放／拖曳的園區地圖；載入 /map.jpg 失敗時自動改用 SVG 佔位圖 */
+interface MapLayerProps {
+  onError?: () => void
+}
+
+/** 彩色園區地圖＋關卡標記（標記以圖片寬高百分比定位，12/6 09:00 前不渲染） */
+function MapLayer({ onError }: MapLayerProps) {
+  return (
+    <div className="relative">
+      <img
+        src={SITE_CONFIG.mapImagePath}
+        alt="西湖渡假村園區地圖"
+        width={MAP_WIDTH}
+        height={MAP_HEIGHT}
+        className="block h-auto w-full"
+        draggable={false}
+        onError={onError}
+      />
+      <StationMarkers />
+    </div>
+  )
+}
+
+/** 園區地圖：頁面上完整顯示，點地圖或下方按鈕開啟全螢幕（雙指縮放、單指拖曳，與照片提示相同） */
 export function ParkMapViewer() {
   const [imageFailed, setImageFailed] = useState(false)
-  // 依圖片原始比例撐開容器，整張地圖一眼看完；預設值為目前園區地圖（1089×1202），避免載入時版面跳動
-  const [imageRatio, setImageRatio] = useState(1089 / 1202)
+  const [open, setOpen] = useState(false)
+  const close = useCallback(() => setOpen(false), [])
+
+  if (imageFailed) {
+    return (
+      <div className="border border-ink bg-paper">
+        <MapPlaceholderSvg />
+      </div>
+    )
+  }
 
   return (
     <div className="border border-ink bg-paper">
-      <TransformWrapper minScale={1} maxScale={5} initialScale={1} centerOnInit>
-        <div
-          className={`w-full overflow-hidden bg-stone/30 ${imageFailed ? 'h-[300px]' : 'max-h-[70dvh]'}`}
-          style={imageFailed ? undefined : { aspectRatio: imageRatio }}
-        >
-          <TransformComponent wrapperStyle={{ width: '100%', height: '100%' }} contentStyle={{ width: '100%' }}>
-            {imageFailed ? (
-              <MapPlaceholderSvg />
-            ) : (
-              /* 園方彩色地圖轉成黑白並與暖米白底相乘，融入炭黑／米白／石灰色票，保留所有編號與地名 */
-              <div className="relative isolate bg-paper">
-                <img
-                  src={SITE_CONFIG.mapImagePath}
-                  alt="西湖渡假村園區地圖"
-                  className="block h-auto w-full contrast-[1.12] grayscale mix-blend-multiply"
-                  draggable={false}
-                  onLoad={(event) => {
-                    const { naturalWidth, naturalHeight } = event.currentTarget
-                    if (naturalWidth > 0 && naturalHeight > 0) setImageRatio(naturalWidth / naturalHeight)
-                  }}
-                  onError={() => setImageFailed(true)}
-                />
-                {/* 關卡標記：12/6 09:00 前不渲染 */}
-                <StationMarkers />
-              </div>
-            )}
+      {/* 頁面上的地圖不攔截拖曳，捲動頁面不會卡住；TransformWrapper 只提供關卡標記 KeepScale 需要的環境 */}
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label="全螢幕放大園區地圖"
+        className="block w-full cursor-zoom-in"
+      >
+        <TransformWrapper disabled>
+          <TransformComponent wrapperStyle={{ width: '100%' }} contentStyle={{ width: '100%' }}>
+            <MapLayer onError={() => setImageFailed(true)} />
           </TransformComponent>
-        </div>
-        <MapControls />
-      </TransformWrapper>
+        </TransformWrapper>
+      </button>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="flex min-h-[44px] w-full items-center justify-center gap-1.5 border-t border-ink bg-paper px-3 text-sm font-bold text-ink hover:bg-ink hover:text-paper"
+      >
+        <Maximize2 className="h-4 w-4" aria-hidden="true" />
+        全螢幕放大地圖
+      </button>
       <p className="meta border-t border-ink bg-paper px-3 py-1.5 text-ink-muted">
-        地圖來源：西湖渡假村・雙指縮放・單指拖曳
+        地圖來源：西湖渡假村・點地圖可放大
       </p>
+
+      {open ? (
+        <FullscreenViewer kicker="MAP // 園區地圖" title="西湖渡假村" label="園區地圖放大檢視" onClose={close}>
+          {/* 依圖片比例縮放到剛好放進畫面：直式手機以寬度為準、橫式或電腦以高度為準 */}
+          <div className="flex h-full w-full items-center justify-center">
+            <div
+              className="flex h-full max-w-full items-center"
+              style={{ aspectRatio: `${MAP_WIDTH} / ${MAP_HEIGHT}` }}
+            >
+              <div className="w-full">
+                <MapLayer />
+              </div>
+            </div>
+          </div>
+        </FullscreenViewer>
+      ) : null}
     </div>
   )
 }

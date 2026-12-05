@@ -20,7 +20,7 @@ npm run build    # tsc -b（app / node / api 三份 tsconfig）+ vite build
 | --- | --- |
 | 發新公告 | `src/data/announcements.ts`：在 `ANNOUNCEMENTS` 加一筆，`showFrom` 填開始顯示時間（`+08:00`），`level: 'urgent'` 為暗紅緊急公告，`pinned: true` 置頂 |
 | 開啟雨天備案 | `src/data/siteConfig.ts`：`rainPlanActive: true`（全站暗紅橫幅＋水仗取消提示） |
-| 放園區地圖 | 把圖片存成 `public/map.jpg`，不用改程式；沒放圖時自動顯示佔位圖 |
+| 換園區地圖 | 圖片放進 `public/`，修改 `src/data/siteConfig.ts` 的 `mapImagePath` 與 `mapImageSize`（原始像素尺寸），再確認關卡標記位置；載入失敗時自動顯示佔位圖 |
 | 補最終試煉規則 | `src/data/trials.ts`：`FINAL_TRIAL_RULE_NOTICE.rulesDisplay`（目前為「14:00 現場公布」） |
 | 補其他未定細節 | 搜尋 `TODO(現場更新)`：BONUS 關、副線計分、第五關運水、扭蛋點數、房卡交還、回程下車地點 |
 | 更新登入名單 | 名單放 `docs/members.csv`（已 gitignore）→ 執行下方指令 → 貼到 Vercel 的 `MEMBERS_JSON` → Vercel 按 Redeploy |

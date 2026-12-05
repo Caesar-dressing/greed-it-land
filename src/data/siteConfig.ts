@@ -17,10 +17,13 @@ export const SITE_CONFIG = {
 
   /**
    * 【園區地圖圖片路徑】
-   * 只要將園區地圖圖片放入 public/map.jpg 並 git push 即自動顯示；
+   * 園區地圖放在 public/map.webp；換圖時要同步修改 mapImagePath、mapImageSize，
+   * 並確認 src/data/locations.ts 的 mapPosition 仍對得上；
    * 尚未放圖時，地圖頁會自動降級顯示黑白瑞士風 SVG 佔位框架。
    */
-  mapImagePath: '/map.jpg',
+  mapImagePath: '/map.webp',
+  /** 地圖原始像素尺寸：用來預留版面與全螢幕檢視時的比例 */
+  mapImageSize: { width: 1088, height: 1202 },
 
   /** 關鍵時間點（嚴格鎖定 Asia/Taipei UTC+8） */
   departureAt: '2026-12-05T08:00:00+08:00',
